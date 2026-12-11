@@ -397,10 +397,10 @@ html[data-scale="3"] .overlay-body{zoom:3}
 .placement[data-placement="2"]{
   background:#aeb8c2;
   color:#18212b}
-.placement[data-placement="3"]{
+.placements[data-mode="ranked"] .placement[data-placement="3"]{
   background:#98613c;
   color:#fff0df}
-.placement[data-placement="4"]{
+.placements[data-mode="ranked"] .placement[data-placement="4"]{
   background:#777;
   color:#fff}
 .overlay-status{

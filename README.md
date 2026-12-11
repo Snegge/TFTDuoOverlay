@@ -16,7 +16,7 @@ npm start
 4. Add an OBS **Browser source** with the URL and dimensions shown in Settings (recommended: `http://127.0.0.1:3210/overlay?scale=2`, **1520 x 600 pixels**). The page background is transparent. Use the overlay URL, not the settings page.
 5. Keep the local service running while streaming. Stop it with `Ctrl+C`.
 
-The settings page includes a labeled **demo preview** that follows the selected game mode, also available at `/overlay?demo=1` or `/overlay?demo=1&mode=ranked`. The copied OBS URL never includes demo data. The rank card fits its content instead of filling the browser source; unused canvas space stays transparent. Placement badges wrap below the card and use gold for 1st, silver for 2nd, bronze for 3rd, light gray for 4th, and dark gray for 5th–8th.
+The settings page includes a labeled **demo preview** that follows the selected game mode, also available at `/overlay?demo=1` or `/overlay?demo=1&mode=ranked`. The copied OBS URL never includes demo data. The rank card fits its content instead of filling the browser source; unused canvas space stays transparent. Placement badges wrap below the card. Double Up uses gold for 1st, silver for 2nd, and dark gray for 3rd and 4th. Ranked uses gold for 1st, silver for 2nd, bronze for 3rd, light gray for 4th, and dark gray for 5th–8th.
 
 ### Display options and sharp scaling
 

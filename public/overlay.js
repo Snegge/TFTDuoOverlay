@@ -43,6 +43,7 @@ function render(state) {
     players.append(average);
   }
   const placements = document.querySelector('#placements');
+  placements.dataset.mode = state.mode;
   placements.hidden = params.has('placements') ? params.get('placements') === '0' : state.showPlacements === false;
   placements.replaceChildren();
   for (const match of state.recent) {
