@@ -22,7 +22,7 @@ export function createApp({ dataDir = path.join(root, '.data'), client } = {}) {
     config = { ...validateConfig(saved), startedAt: saved.startedAt };
     if (!Number.isFinite(config.startedAt)) throw new Error('Invalid session');
   } catch (error) {
-    if (error.code !== 'ENOENT') throw new Error('Lokale Konfiguration ist ungültig. Bitte .data/config.json prüfen.');
+    if (error.code !== 'ENOENT') throw new Error('Invalid local configuration. Please check .data/config.json.');
   }
   const tracker = new Tracker({ config, client, save(next) {
     writeFileSync(configPath + '.tmp', JSON.stringify(next, null, 2), { mode: 0o600 });
@@ -36,40 +36,40 @@ export function createApp({ dataDir = path.join(root, '.data'), client } = {}) {
     const json = (status, data) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(data)); };
     const port = server.address().port;
     const allowedHosts = [`127.0.0.1:${port}`, `localhost:${port}`];
-    if (!allowedHosts.includes(req.headers.host)) return json(403, { error: 'Nur lokaler Zugriff ist erlaubt.' });
-    if (req.headers.origin && req.headers.origin !== `http://${req.headers.host}`) return json(403, { error: 'Fremder Ursprung ist nicht erlaubt.' });
+    if (!allowedHosts.includes(req.headers.host)) return json(403, { error: 'Only local access is allowed.' });
+    if (req.headers.origin && req.headers.origin !== `http://${req.headers.host}`) return json(403, { error: 'Cross-origin requests are not allowed.' });
     const url = new URL(req.url, `http://${req.headers.host}`);
     if (req.method === 'GET') {
       if (url.pathname === '/api/config') return json(200, tracker.publicConfig());
       if (url.pathname === '/api/state') return json(200, tracker.snapshot());
       const file = files.get(url.pathname);
-      if (!file) return json(404, { error: 'Nicht gefunden.' });
+      if (!file) return json(404, { error: 'Not found.' });
       try {
         const content = readFileSync(path.join(root, 'public', file[0]));
         res.writeHead(200, { 'Content-Type': file[1] + (file[1].startsWith('text/') ? '; charset=utf-8' : '') });
         return res.end(content);
-      } catch { return json(404, { error: 'Datei nicht gefunden.' }); }
+      } catch { return json(404, { error: 'File not found.' }); }
     }
-    if (req.method !== 'POST') return json(405, { error: 'Methode nicht erlaubt.' });
-    if (req.headers['x-overlay-request'] !== '1' || req.headers['content-type']?.split(';')[0] !== 'application/json') return json(403, { error: 'Ungültige lokale Anfrage.' });
+    if (req.method !== 'POST') return json(405, { error: 'Method not allowed.' });
+    if (req.headers['x-overlay-request'] !== '1' || req.headers['content-type']?.split(';')[0] !== 'application/json') return json(403, { error: 'Invalid local request.' });
     try {
       const chunks = [];
       let size = 0;
       for await (const chunk of req) {
         size += chunk.length;
-        if (size > 8192) return json(413, { error: 'Anfrage zu groß.' });
+        if (size > 8192) return json(413, { error: 'Request too large.' });
         chunks.push(chunk);
       }
       let input;
-      try { input = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return json(400, { error: 'Ungültiges JSON.' }); }
+      try { input = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return json(400, { error: 'Invalid JSON.' }); }
       if (url.pathname === '/api/config') tracker.configure(input);
       else if (url.pathname === '/api/session') tracker.startSession(input?.startedAt);
-      else return json(404, { error: 'Nicht gefunden.' });
+      else return json(404, { error: 'Not found.' });
       void tracker.refresh();
       return json(200, tracker.publicConfig());
     } catch (error) {
       // Filesystem errors can contain private paths. Only expose known validation messages.
-      return json(error.code ? 500 : 400, { error: error.code ? 'Einstellungen konnten nicht gespeichert werden.' : error.message });
+      return json(error.code ? 500 : 400, { error: error.code ? 'Unable to save settings.' : error.message });
     }
   });
   const timer = setInterval(() => { void tracker.refresh(); }, 1000);
@@ -80,8 +80,8 @@ export function createApp({ dataDir = path.join(root, '.data'), client } = {}) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const port = Number(process.env.PORT ?? 3210);
-  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('PORT muss zwischen 1 und 65535 liegen.');
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('PORT must be between 1 and 65535.');
   const { server } = createApp();
-  server.on('error', error => { console.error(error.code === 'EADDRINUSE' ? `Port ${port} ist bereits belegt.` : 'Server konnte nicht gestartet werden.'); process.exitCode = 1; });
-  server.listen(port, '127.0.0.1', () => console.log(`TFT Duo Overlay\nEinstellungen: http://127.0.0.1:${port}\nOBS: http://127.0.0.1:${port}/overlay`));
+  server.on('error', error => { console.error(error.code === 'EADDRINUSE' ? `Port ${port} is already in use.` : 'Unable to start the server.'); process.exitCode = 1; });
+  server.listen(port, '127.0.0.1', () => console.log(`TFT Duo Overlay\nSettings: http://127.0.0.1:${port}\nOBS: http://127.0.0.1:${port}/overlay`));
 }

@@ -38,9 +38,9 @@ export class Tracker {
     this.nextRefresh = 0;
   }
   startSession(value) {
-    if (!this.config) throw new Error('Bitte zuerst die Spieler und den API-Token speichern.');
+    if (!this.config) throw new Error('Please save your players and API token first.');
     const startedAt = value ? Date.parse(value) : this.now();
-    if (!Number.isFinite(startedAt) || startedAt > this.now() || startedAt < this.now() - 7 * 86400000) throw new Error('Sessionstart muss innerhalb der letzten sieben Tage liegen.');
+    if (!Number.isFinite(startedAt) || startedAt > this.now() || startedAt < this.now() - 7 * 86400000) throw new Error('The session start must be within the last seven days.');
     const config = { ...this.config, startedAt };
     this.save(config);
     this.config = config;
@@ -54,7 +54,7 @@ export class Tracker {
     const revision = this.revision;
     this.running = this.collect(revision).catch(error => {
       if (revision !== this.revision) return;
-      this.state.error = error instanceof RiotError ? error.message : 'Daten konnten nicht verarbeitet werden. Erneuter Versuch folgt.';
+      this.state.error = error instanceof RiotError ? error.message : 'Unable to process data. Retrying automatically.';
       this.nextRefresh = error.status === 401 || error.status === 403 ? Infinity : Math.max(this.now() + 60000, error.retryAt ?? 0);
     }).finally(() => { this.running = null; });
     return this.running;
@@ -77,7 +77,7 @@ export class Tracker {
       const entries = await get(config.region, `/tft/league/v1/by-puuid/${encodeURIComponent(account.puuid)}`);
       players.push({ name: player.name, tag: player.tag, puuid: account.puuid, ...rankFrom(entries, config.mode) });
     }
-    if (new Set(players.map(p => p.puuid)).size !== players.length) throw new RiotError('Beide Eingaben gehören zum selben Riot-Konto. Bitte zwei Spieler auswählen.', 400);
+    if (new Set(players.map(p => p.puuid)).size !== players.length) throw new RiotError('Both entries refer to the same Riot account. Please select two different players.', 400);
     // One player's history is sufficient: require both PUUIDs in the same team below.
     for (let start = 0; ; start += 100) {
       const ids = await get(regional, `/tft/match/v1/matches/by-puuid/${encodeURIComponent(players[0].puuid)}/ids?start=${start}&count=100&startTime=${Math.floor(config.startedAt / 1000)}`);

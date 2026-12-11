@@ -11,31 +11,31 @@ export const TIERS = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD',
 
 export function validateConfig(input, previous = {}) {
   if (!input || !Object.hasOwn(REGIONS, input.region) || !Object.hasOwn(MODES, input.mode)) {
-    throw new Error('Bitte gültige Region und Spielmodus auswählen.');
+    throw new Error('Please select a valid region and game mode.');
   }
   const count = input.mode === 'double' ? 2 : 1;
-  if (!Array.isArray(input.players) || input.players.length !== count) throw new Error('Bitte alle Spieler eingeben.');
+  if (!Array.isArray(input.players) || input.players.length !== count) throw new Error('Please enter all players.');
   const players = input.players.map(player => {
     const name = typeof player?.name === 'string' ? player.name.trim() : '';
     const tag = typeof player?.tag === 'string' ? player.tag.trim().replace(/^#/, '') : '';
     if (!name || !tag || name.length > 64 || tag.length > 16 || /[\x00-\x1f#]/.test(name + tag)) {
-      throw new Error('Jeder Spieler benötigt einen gültigen Namen und Tag.');
+      throw new Error('Each player needs a valid name and tag.');
     }
     return { name, tag };
   });
   if (count === 2 && `${players[0].name}#${players[0].tag}`.toLowerCase() === `${players[1].name}#${players[1].tag}`.toLowerCase()) {
-    throw new Error('Bitte zwei unterschiedliche Spieler eingeben.');
+    throw new Error('Please enter two different players.');
   }
   const apiKey = typeof input.apiKey === 'string' && input.apiKey.trim() ? input.apiKey.trim() : previous.apiKey;
-  if (typeof apiKey !== 'string' || !/^RGAPI-[A-Za-z0-9-]{10,100}$/.test(apiKey)) throw new Error('Bitte einen Riot-API-Token eingeben.');
+  if (typeof apiKey !== 'string' || !/^RGAPI-[A-Za-z0-9-]{10,100}$/.test(apiKey)) throw new Error('Please enter a Riot API token.');
   return { region: input.region, mode: input.mode, players, apiKey };
 }
 
 export function rankFrom(entries, mode) {
-  if (!Array.isArray(entries)) throw new Error('Unerwartete Rangdaten von Riot.');
+  if (!Array.isArray(entries)) throw new Error('Unexpected rank data from Riot.');
   const entry = entries.find(e => e.queueType === MODES[mode].league);
   if (!entry) return { tier: 'UNRANKED', division: '', lp: null };
-  if (!TIERS.includes(entry.tier)) throw new Error('Unbekannter Rang in der Riot-Antwort.');
+  if (!TIERS.includes(entry.tier)) throw new Error('Unknown rank in the Riot response.');
   return { tier: entry.tier, division: entry.rank ?? '', lp: entry.leaguePoints ?? 0 };
 }
 

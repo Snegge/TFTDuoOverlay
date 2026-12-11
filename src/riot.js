@@ -18,9 +18,9 @@ export class RiotClient {
   }
 
   async get(host, path, key, isCurrent = () => true) {
-    if (this.blockedUntil > this.now()) throw new RiotError('Riot-Anfragelimit erreicht. Automatischer neuer Versuch folgt.', 429, this.blockedUntil);
+    if (this.blockedUntil > this.now()) throw new RiotError('Riot rate limit reached. Retrying automatically.', 429, this.blockedUntil);
     await this.wait(Math.max(0, this.nextRequestAt - this.now()));
-    if (!isCurrent()) throw new Error('Einstellungen wurden geändert.');
+    if (!isCurrent()) throw new Error('Settings have changed.');
     // Stay below 100 requests / 120 seconds even while backfilling history.
     this.nextRequestAt = this.now() + 1300;
     let response;
@@ -29,18 +29,18 @@ export class RiotClient {
         headers: { 'X-Riot-Token': key }, signal: AbortSignal.timeout(10000), redirect: 'error',
       });
     } catch {
-      throw new RiotError('Riot ist nicht erreichbar. Verbindung wird automatisch erneut versucht.', 503);
+      throw new RiotError('Riot is unavailable. Retrying the connection automatically.', 503);
     }
     if (response.status === 429) {
       const retry = response.headers.get('retry-after');
       const delay = /^\d+(\.\d+)?$/.test(retry ?? '') ? Number(retry) * 1000 : Date.parse(retry) - this.now();
       this.blockedUntil = this.now() + Math.max(1000, Number.isFinite(delay) ? delay : 120000);
-      throw new RiotError('Riot-Anfragelimit erreicht. Automatischer neuer Versuch folgt.', 429, this.blockedUntil);
+      throw new RiotError('Riot rate limit reached. Retrying automatically.', 429, this.blockedUntil);
     }
-    if ([401, 403].includes(response.status)) throw new RiotError('Riot verweigert den Zugriff. Token erneuern oder API-Berechtigung prüfen.', response.status);
-    if (response.status === 404) throw new RiotError('Riot-Daten nicht gefunden. Name, Tag und Region prüfen; ein neues Match kann verzögert verfügbar sein.', 404);
-    if (!response.ok) throw new RiotError(`Riot meldet HTTP ${response.status}. Neuer Versuch folgt.`, response.status);
+    if ([401, 403].includes(response.status)) throw new RiotError('Riot denied access. Renew your token or check API permissions.', response.status);
+    if (response.status === 404) throw new RiotError('Riot data not found. Check the name, tag and region; new matches may take time to appear.', 404);
+    if (!response.ok) throw new RiotError(`Riot returned HTTP ${response.status}. Retrying automatically.`, response.status);
     try { return await response.json(); }
-    catch { throw new RiotError('Riot hat ungültige Daten geliefert.', 502); }
+    catch { throw new RiotError('Riot returned invalid data.', 502); }
   }
 }

@@ -1,9 +1,9 @@
-# Rangembleme
+# Rank emblems
 
-Die PNG-Dateien unter `public/ranks/` sind Riot-Games-Rangembleme, abgerufen am 11. Dezember 2026 über CommunityDragon:
+The PNG files in `public/ranks/` are Riot Games rank emblems, downloaded on December 11, 2026 via CommunityDragon:
 
 `https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-emblem/emblem-{tier}.png`
 
 Tiers: iron, bronze, silver, gold, platinum, emerald, diamond, master, grandmaster, challenger.
 
-Die Bilder gehören Riot Games. Sie sind keine selbst erstellten oder frei lizenzierten Projektgrafiken. Ihre Verwendung unterliegt Riots einschlägigen Bedingungen: [Legal Jibber Jabber](https://www.riotgames.com/en/legal).
+These images belong to Riot Games. They are not original or freely licensed project artwork. Their use is subject to Riot's applicable terms: [Legal Jibber Jabber](https://www.riotgames.com/en/legal).

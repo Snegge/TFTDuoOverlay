@@ -31,24 +31,24 @@ function render(state) {
     row.append(info);
     players.append(row);
   }
-  if (!state.players.length) players.append(element('p', 'empty-players', 'Deine nächste Session wartet.'));
+  if (!state.players.length) players.append(element('p', 'empty-players', 'Your next session awaits.'));
   const placements = document.querySelector('#placements');
   placements.replaceChildren();
   for (const match of state.recent) {
     const win = match.placement <= (state.mode === 'double' ? 2 : 4);
     const badge = element('span', `placement ${match.placement === 1 ? 'first' : win ? 'top' : ''}`, match.placement);
-    badge.title = `${match.placement}. Platz · ${new Date(match.startedAt).toLocaleString('de-DE')}`;
+    badge.title = `Placement ${match.placement} · ${new Date(match.startedAt).toLocaleString('en-GB')}`;
     placements.append(badge);
   }
   const stale = state.updatedAt && Date.now() - state.updatedAt > 180000;
-  document.querySelector('#overlay-status').textContent = demo ? '' : state.error ? 'Daten nicht aktuell · Verbindung im Studio prüfen' : state.unverified ? `${state.unverified} Spiel(e) mit unklarer Teamzuordnung ausgelassen` : stale ? 'Daten nicht aktuell · Aktualisierung läuft' : state.updatedAt ? '' : state.configured ? 'Riot-Daten werden geladen …' : 'Spieler im Overlay Studio einrichten.';
+  document.querySelector('#overlay-status').textContent = demo ? '' : state.error ? 'Data is out of date · Check the connection in Studio' : state.unverified ? `${state.unverified} game(s) skipped due to unclear team assignments` : stale ? 'Data is out of date · Updating' : state.updatedAt ? '' : state.configured ? 'Loading Riot data …' : 'Set up your players in Overlay Studio.';
 }
 async function poll() {
   try {
     const response = await fetch('/api/state');
     if (!response.ok) throw new Error();
     render(await response.json());
-  } catch { document.querySelector('#overlay-status').textContent = 'Lokaler Dienst offline · letzte Werte werden angezeigt'; }
+  } catch { document.querySelector('#overlay-status').textContent = 'Local service offline · Showing last known values'; }
   setTimeout(poll, 3000);
 }
 if (demo) render({ mode: 'double', players: [{ name: 'Little Legend', tag: 'DUO', tier: 'DIAMOND', division: 'II', lp: 64 }, { name: 'Perfect Pair', tag: 'DUO', tier: 'EMERALD', division: 'I', lp: 82 }], games: 6, average: 2, recent: [1, 2, 1, 3, 2, 3].map(placement => ({ placement, startedAt: Date.now() })), updatedAt: Date.now() });
