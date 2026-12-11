@@ -1,0 +1,9 @@
+{
+  "name": "tft-duo-overlay",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local OBS overlay for TFT ranked and Double Up sessions",
+  "engines": { "node": ">=22" },
+  "scripts": { "start": "node server.js", "test": "node --test" }
+}

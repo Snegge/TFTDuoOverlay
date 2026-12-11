@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>TFT Duo · Overlay Studio</title><link rel="stylesheet" href="/style.css"><script type="module" src="/settings.js"></script></head>
+<body class="studio">
+  <header class="topbar"><a class="brand" href="/">◈ <span>TFT DUO</span></a><span class="eyebrow">OVERLAY STUDIO <span class="local-dot">●</span> LOCAL</span></header>
+  <main class="workspace">
+    <section class="intro"><div class="eyebrow">DEINE SESSION. EUER AUFSTIEG.</div><h1>Better together.</h1><p>Dein Rank, eure Ergebnisse. Ein Overlay für Ranked und Double Up.</p></section>
+    <div class="studio-grid">
+      <section class="panel"><div class="section-heading"><h2>Spieler & Verbindung</h2><span class="step">01</span></div>
+        <form id="settings">
+          <div class="field-row"><label>Spielmodus<select name="mode" id="mode"><option value="double">Double Up · 2 Spieler</option><option value="ranked">Ranked · Solo</option></select></label>
+          <label>Serverregion<select name="region" id="region"><option value="euw1">EU West</option><option value="eun1">EU Nordic & East</option><option value="tr1">Türkiye</option><option value="ru">Russia</option><option value="me1">Middle East</option><option value="na1">North America</option><option value="br1">Brazil</option><option value="la1">Latin America North</option><option value="la2">Latin America South</option><option value="kr">Korea</option><option value="jp1">Japan</option><option value="oc1">Oceania</option><option value="sg2">Singapore</option><option value="tw2">Taiwan</option><option value="vn2">Vietnam</option></select></label></div>
+          <fieldset><legend><span class="player-number">1</span> Dein Riot-Konto</legend><div class="field-row identity"><label>Ingame-Name<input name="name1" required maxlength="64" placeholder="Name" autocomplete="off"></label><label>Tag<input name="tag1" required maxlength="16" placeholder="EUW" autocomplete="off"></label></div></fieldset>
+          <fieldset id="partner"><legend><span class="player-number purple">2</span> Dein Duo-Partner</legend><div class="field-row identity"><label>Ingame-Name<input name="name2" required maxlength="64" placeholder="Name" autocomplete="off"></label><label>Tag<input name="tag2" required maxlength="16" placeholder="EUW" autocomplete="off"></label></div></fieldset>
+          <label class="key-label">Riot Development API Token<input type="password" name="apiKey" placeholder="RGAPI-…" autocomplete="new-password" spellcheck="false" maxlength="110"></label>
+          <p class="hint" id="key-hint">Wird nur lokal gespeichert. Nach 24 Stunden hier ersetzen.</p>
+          <button type="submit" class="primary">Speichern & verbinden <span>↗</span></button>
+        </form>
+        <p id="message" role="status" aria-live="polite"></p>
+      </section>
+      <div class="right-column">
+        <section class="panel preview-panel"><div class="section-heading"><h2>Overlay-Vorschau</h2><label class="demo-toggle"><input type="checkbox" id="demo" checked> Demodaten</label></div><div class="preview-surface"><iframe title="OBS Overlay Vorschau mit Demodaten" id="preview" src="/overlay?demo=1"></iframe></div><p class="hint">Transparenter Hintergrund · Demodaten sind nur in dieser Vorschau aktiv.</p><div class="source-row"><code id="obs-url"></code><button type="button" class="secondary" id="copy">Kopieren</button></div><p class="hint">OBS → Browserquelle → URL einfügen · Breite 760 · Höhe 300</p></section>
+        <section class="panel"><div class="section-heading"><h2>Session</h2><span class="step">02</span></div><p id="session-label">Noch keine Session eingerichtet.</p><p class="hint">Gezählt werden Spiele ab Sessionstart. In Double Up zählen nur gemeinsame Spiele als Team; der Durchschnitt basiert auf Teamplätzen 1–4.</p><label>Startzeit (optional, bis zu 7 Tage zurück)<input type="datetime-local" id="session-time"></label><button class="secondary full" type="button" id="new-session">Neue Session starten</button><p class="hint">Ohne Startzeit beginnt die Session jetzt. Ein Neustart des Dienstes setzt sie nicht zurück.</p><p id="connection" role="status"></p></section>
+      </div>
+    </div>
+    <footer>TFT Duo ist ein unabhängiges Community-Projekt und wird nicht von Riot Games unterstützt. Teamfight Tactics und die Rangsymbole gehören Riot Games.</footer>
+  </main>
+</body></html>
