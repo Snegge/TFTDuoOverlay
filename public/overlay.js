@@ -8,7 +8,6 @@ const element = (tag, className, text) => {
 };
 function render(state) {
   document.querySelector('#mode-label').textContent = state.mode === 'double' ? 'DOUBLE UP' : 'RANKED';
-  document.querySelector('#live-label').textContent = demo ? 'DEMO' : 'SESSION';
   const players = document.querySelector('#players');
   players.replaceChildren();
   for (const player of state.players) {
@@ -24,15 +23,15 @@ function render(state) {
     const info = element('div', 'player-info');
     const name = element('div', 'player-name', player.name);
     name.append(element('span', 'player-tag', ` #${player.tag}`));
-    info.append(name);
     const apex = ['MASTER', 'GRANDMASTER', 'CHALLENGER'].includes(player.tier);
     info.append(element('div', 'player-rank', player.tier === 'UNRANKED' ? 'UNRANKED' : `${player.tier}${apex ? '' : ` ${player.division}`}`));
-    row.append(info, element('div', 'lp', player.lp === null ? '—' : `${player.lp} LP`));
+    const details = element('div', 'player-details');
+    details.append(name, element('span', 'lp', player.lp === null ? '—' : `${player.lp} LP`));
+    info.append(details);
+    row.append(info);
     players.append(row);
   }
   if (!state.players.length) players.append(element('p', 'empty-players', 'Deine nächste Session wartet.'));
-  document.querySelector('#average').textContent = state.average === null ? '—' : state.average.toFixed(2);
-  document.querySelector('#games').textContent = state.games;
   const placements = document.querySelector('#placements');
   placements.replaceChildren();
   for (const match of state.recent) {
@@ -41,9 +40,8 @@ function render(state) {
     badge.title = `${match.placement}. Platz · ${new Date(match.startedAt).toLocaleString('de-DE')}`;
     placements.append(badge);
   }
-  if (!state.recent.length) placements.append(element('span', 'empty-history', 'Noch keine Spiele'));
   const stale = state.updatedAt && Date.now() - state.updatedAt > 180000;
-  document.querySelector('#overlay-status').textContent = demo ? 'DEMODATEN · TEAMPLÄTZE 1–4' : state.error ? 'Daten nicht aktuell · Verbindung im Studio prüfen' : state.unverified ? `${state.unverified} Spiel(e) mit unklarer Teamzuordnung ausgelassen` : stale ? 'Daten nicht aktuell · Aktualisierung läuft' : state.updatedAt ? `${state.mode === 'double' ? 'TEAMPLÄTZE 1–4' : 'PLÄTZE 1–8'} · ${new Date(state.updatedAt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}` : state.configured ? 'Riot-Daten werden geladen …' : 'Spieler im Overlay Studio einrichten.';
+  document.querySelector('#overlay-status').textContent = demo ? '' : state.error ? 'Daten nicht aktuell · Verbindung im Studio prüfen' : state.unverified ? `${state.unverified} Spiel(e) mit unklarer Teamzuordnung ausgelassen` : stale ? 'Daten nicht aktuell · Aktualisierung läuft' : state.updatedAt ? '' : state.configured ? 'Riot-Daten werden geladen …' : 'Spieler im Overlay Studio einrichten.';
 }
 async function poll() {
   try {

@@ -1,8 +1,10 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>TFT Duo Overlay</title><link rel="stylesheet" href="/style.css"><script type="module" src="/overlay.js"></script></head>
-<body class="overlay-body"><main class="overlay-card" aria-label="TFT Sessionstatistik">
-  <header class="overlay-header"><span class="overlay-brand">◈ TFT DUO</span><span id="mode-label">DOUBLE UP</span><span id="live-label">SESSION</span></header>
+<body class="overlay-body"><main class="overlay" aria-label="TFT Sessionstatistik">
+  <section class="overlay-card">
+  <header class="overlay-header"><span id="mode-label">DOUBLE UP</span></header>
   <section class="players" id="players"></section>
-  <section class="session-strip"><div class="stat"><span class="stat-label">AVG. PLACEMENT</span><strong id="average">—</strong></div><div class="stat"><span class="stat-label">GAMES</span><strong id="games">0</strong></div><div class="history"><span class="stat-label">LETZTE PLACEMENTS <small>NEUSTES ZUERST</small></span><div id="placements" class="placements"></div></div></section>
   <p id="overlay-status" class="overlay-status" role="status">Spieler im Overlay Studio einrichten.</p>
+  </section>
+  <div id="placements" class="placements" aria-label="Letzte Placements, neuestes zuerst"></div>
 </main></body></html>

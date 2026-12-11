@@ -1,6 +1,6 @@
 # TFT Duo Overlay
 
-Lokales OBS-Overlay für **TFT Ranked und Double Up**. Zeigt Rang, Division, LP und Rangsymbol, den Durchschnitt der Session und die letzten zehn Placements. Double Up zeigt **beide Spieler mit ihrem eigenen Double-Up-Rang** und zählt gemeinsame Spiele als Teamplätze **1–4**.
+Lokales OBS-Overlay für **TFT Ranked und Double Up**. Zeigt Rangsymbol und genauen Rang im Fokus, dazu Name und LP dezent. Die letzten zehn Placements stehen als einzelne Badges unter der Karte auf transparentem Hintergrund. Double Up zeigt **beide Spieler mit ihrem eigenen Double-Up-Rang** und zählt gemeinsame Spiele als Teamplätze **1–4**.
 
 ## Starten
 
