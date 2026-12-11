@@ -3,17 +3,40 @@ const message = document.querySelector('#message');
 const mode = document.querySelector('#mode');
 const partner = document.querySelector('#partner');
 const obsUrl = `${location.origin}/overlay`;
+let hasKey = false;
 document.querySelector('#obs-url').textContent = obsUrl;
 function showMode() { partner.hidden = mode.value !== 'double'; partner.disabled = partner.hidden; }
-mode.addEventListener('change', showMode);
+mode.addEventListener('change', () => {
+  showMode();
+  if (document.querySelector('#demo').checked) setPreview(true);
+});
+function showTokenEditor(editing) {
+  document.querySelector('#token-saved').hidden = !hasKey;
+  document.querySelector('#token-editor').hidden = !editing;
+  document.querySelector('#change-token').hidden = editing;
+  document.querySelector('#change-token').setAttribute('aria-expanded', String(editing));
+  document.querySelector('#cancel-token').hidden = !hasKey;
+  form.elements.apiKey.disabled = !editing;
+  form.elements.apiKey.required = editing;
+  form.elements.apiKey.value = '';
+}
+document.querySelector('#change-token').addEventListener('click', () => {
+  showTokenEditor(true);
+  form.elements.apiKey.focus();
+});
+document.querySelector('#cancel-token').addEventListener('click', () => {
+  showTokenEditor(false);
+  document.querySelector('#change-token').focus();
+});
 function showConfig(config) {
   mode.value = config.mode;
   form.elements.region.value = config.region;
   config.players.forEach((p, i) => { form.elements[`name${i + 1}`].value = p.name; form.elements[`tag${i + 1}`].value = p.tag; });
-  form.elements.apiKey.value = '';
-  form.elements.apiKey.required = !config.hasKey;
-  document.querySelector('#key-hint').textContent = config.hasKey ? 'Token saved. Leave blank to keep it, or enter a new token to replace it.' : 'Stored locally only. Replace it here after 24 hours.';
-  document.querySelector('#session-label').textContent = config.startedAt ? `Active session since ${new Date(config.startedAt).toLocaleString('en-GB')}` : 'No session configured yet.';
+  hasKey = config.hasKey;
+  showTokenEditor(!hasKey);
+  document.querySelector('#key-hint').textContent = hasKey ? 'Enter a new token, then select Save & connect. Cancel to keep your saved token.' : 'Stored locally only. Development tokens expire after 24 hours.';
+  document.querySelector('#session-label').textContent = config.startedAt ? `Active session since ${new Date(config.startedAt).toLocaleString('en-GB')}` : 'Save your players and token to start your first session.';
+  document.querySelector('#new-session').disabled = !config.hasKey;
   showMode();
 }
 async function post(route, data) {
@@ -24,7 +47,7 @@ async function post(route, data) {
 }
 form.addEventListener('submit', async event => {
   event.preventDefault();
-  const button = form.querySelector('button');
+  const button = form.querySelector('button[type="submit"]');
   button.disabled = true;
   try {
     const players = [1, ...(mode.value === 'double' ? [2] : [])].map(i => ({ name: form.elements[`name${i}`].value, tag: form.elements[`tag${i}`].value }));
@@ -46,7 +69,7 @@ document.querySelector('#new-session').addEventListener('click', async event => 
 });
 function setPreview(demo) {
   const frame = document.querySelector('#preview');
-  frame.src = demo ? '/overlay?demo=1' : '/overlay';
+  frame.src = demo ? `/overlay?demo=1&mode=${mode.value}` : '/overlay';
   frame.title = demo ? 'OBS overlay preview with demo data' : 'OBS overlay preview with Riot data';
 }
 document.querySelector('#demo').addEventListener('change', event => setPreview(event.target.checked));

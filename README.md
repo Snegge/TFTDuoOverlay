@@ -16,17 +16,17 @@ npm start
 4. Add an OBS **Browser source** with the URL `http://127.0.0.1:3210/overlay`, sized **760 × 300 pixels**. The page background is transparent. Use the overlay URL, not the settings page.
 5. Keep the local service running while streaming. Stop it with `Ctrl+C`.
 
-The settings page includes a labeled **demo preview**, also available at `/overlay?demo=1`. The copied OBS URL never includes demo data.
+The settings page includes a labeled **demo preview** that follows the selected game mode, also available at `/overlay?demo=1` or `/overlay?demo=1&mode=ranked`. The copied OBS URL never includes demo data. The rank card fits its content instead of filling the browser source; unused canvas space stays transparent. Placement badges wrap below the card and use gold for 1st, silver for 2nd, bronze for 3rd, light gray for 4th, and dark gray for 5th–8th.
 
 ### Replacing the token
 
-Riot deactivates development tokens after 24 hours. Generate a new one in the Developer Portal, enter it in the token field, and save. **No restart is required; your session is preserved.** Leaving the token field blank keeps the existing token. After a 401/403 response, API requests pause until you save the settings again.
+Riot deactivates development tokens after 24 hours. Once a token is stored, settings show **Token saved locally** instead of an empty token field. Select **Change token**, enter a new token from the Developer Portal, then select **Save & connect**. **Cancel token change** discards your input and keeps the existing token. Editing other settings also keeps the saved token. **No restart is required; your session is preserved.** The saved status confirms storage, not token validity; check the connection message below the form. After a 401/403 response, API requests pause until you save the settings again.
 
 Tokens and account settings are stored locally in `.data/config.json`. This directory is excluded from Git. The API never returns the token to the interface. The file stores the token in plain text: do not share or publish it. The app binds only to `127.0.0.1`, validates Host and Origin, and requires a custom request header for changes. It is intended for a local PC, not public hosting.
 
 ### Session behavior
 
-- Saving settings for the first time starts a session. **Start new session** sets a new start time; optionally, choose a time within the last seven days.
+- Saving settings for the first time starts a session. **Start new session** starts from now; expand **Include earlier games** to optionally choose a time within the last seven days.
 - Only completed games that **started at or after this time** count. A game already in progress when the session starts is excluded.
 - Restarts and token changes preserve the session start. Changing players or region starts a new session.
 - Normal games, Hyper Roll, and other queues do not count toward Ranked or Double Up statistics.

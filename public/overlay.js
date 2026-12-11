@@ -35,8 +35,8 @@ function render(state) {
   const placements = document.querySelector('#placements');
   placements.replaceChildren();
   for (const match of state.recent) {
-    const win = match.placement <= (state.mode === 'double' ? 2 : 4);
-    const badge = element('span', `placement ${match.placement === 1 ? 'first' : win ? 'top' : ''}`, match.placement);
+    const badge = element('span', 'placement', match.placement);
+    badge.dataset.placement = match.placement;
     badge.title = `Placement ${match.placement} · ${new Date(match.startedAt).toLocaleString('en-GB')}`;
     placements.append(badge);
   }
@@ -51,5 +51,9 @@ async function poll() {
   } catch { document.querySelector('#overlay-status').textContent = 'Local service offline · Showing last known values'; }
   setTimeout(poll, 3000);
 }
-if (demo) render({ mode: 'double', players: [{ name: 'Little Legend', tag: 'DUO', tier: 'DIAMOND', division: 'II', lp: 64 }, { name: 'Perfect Pair', tag: 'DUO', tier: 'EMERALD', division: 'I', lp: 82 }], games: 6, average: 2, recent: [1, 2, 1, 3, 2, 3].map(placement => ({ placement, startedAt: Date.now() })), updatedAt: Date.now() });
+if (demo) {
+  const solo = new URLSearchParams(location.search).get('mode') === 'ranked';
+  const players = [{ name: 'Little Legend', tag: 'DUO', tier: 'DIAMOND', division: 'II', lp: 64 }, { name: 'Perfect Pair', tag: 'DUO', tier: 'EMERALD', division: 'I', lp: 82 }];
+  render({ mode: solo ? 'ranked' : 'double', players: solo ? players.slice(0, 1) : players, recent: (solo ? [1, 2, 3, 4, 5, 6, 7, 8] : [1, 2, 3, 4]).map(placement => ({ placement, startedAt: Date.now() })), updatedAt: Date.now() });
+}
 else poll();
