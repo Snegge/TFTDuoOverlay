@@ -61,7 +61,7 @@ async function poll() {
     if (!response.ok) throw new Error();
     render(await response.json());
   } catch { document.querySelector('#overlay-status').textContent = 'Local service offline · Showing last known values'; }
-  setTimeout(poll, 3000);
+  setTimeout(poll, 500);
 }
 if (demo) {
   const solo = new URLSearchParams(location.search).get('mode') === 'ranked';

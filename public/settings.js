@@ -4,6 +4,36 @@ const mode = document.querySelector('#mode');
 const partner = document.querySelector('#partner');
 let obsUrl;
 let hasKey = false;
+let displaySave = Promise.resolve();
+let savedDisplay = {};
+function saveDisplay(patch) {
+  if (!hasKey) {
+    message.textContent = 'Preview updated. Save your players and token once to enable the live overlay.';
+    return;
+  }
+  displaySave = displaySave.then(async () => {
+    try {
+      const saved = await post('/api/display', patch);
+      savedDisplay = saved;
+      message.textContent = 'Overlay updated.';
+    } catch (error) {
+      message.textContent = error.message;
+      // Keep a requested Double Up mode open so a missing partner can be entered.
+      for (const [key, id] of [['showPlacements', 'show-placements'], ['showAverage', 'show-average']]) {
+        if (key in patch) document.querySelector(`#${id}`).checked = savedDisplay[key] ?? true;
+      }
+      if ('renderScale' in patch) {
+        document.querySelector('#render-scale').value = savedDisplay.renderScale ?? 2;
+        updateOutput();
+      }
+      if ('mode' in patch && !(patch.mode === 'double' && savedDisplay.players?.length < 2)) {
+        mode.value = savedDisplay.mode;
+        showMode();
+      }
+    }
+    setPreview(document.querySelector('#demo').checked);
+  });
+}
 function updateOutput() {
   const scale = Number(document.querySelector('#render-scale').value);
   obsUrl = `${location.origin}/overlay?scale=${scale}`;
@@ -14,14 +44,22 @@ for (const id of ['show-placements', 'show-average', 'render-scale']) {
   document.querySelector(`#${id}`).addEventListener('change', () => {
     updateOutput();
     setPreview(document.querySelector('#demo').checked);
+    const key = { 'show-placements': 'showPlacements', 'show-average': 'showAverage', 'render-scale': 'renderScale' }[id];
+    saveDisplay({ [key]: id === 'render-scale' ? Number(document.querySelector(`#${id}`).value) : document.querySelector(`#${id}`).checked });
   });
 }
 updateOutput();
-function showMode() { partner.hidden = mode.value !== 'double'; partner.disabled = partner.hidden; }
-mode.addEventListener('change', () => {
+function showMode() {
+  partner.hidden = mode.value !== 'double'; partner.disabled = partner.hidden;
+  document.querySelectorAll('.mode-toggle button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode.value)));
+}
+document.querySelectorAll('.mode-toggle button').forEach(button => button.addEventListener('click', () => {
+  if (mode.value === button.dataset.mode) return;
+  mode.value = button.dataset.mode;
   showMode();
-  if (document.querySelector('#demo').checked) setPreview(true);
-});
+  setPreview(document.querySelector('#demo').checked);
+  saveDisplay({ mode: mode.value });
+}));
 function showTokenEditor(editing) {
   document.querySelector('#token-saved').hidden = !hasKey;
   document.querySelector('#token-editor').hidden = !editing;
@@ -41,6 +79,7 @@ document.querySelector('#cancel-token').addEventListener('click', () => {
   document.querySelector('#change-token').focus();
 });
 function showConfig(config) {
+  savedDisplay = config;
   mode.value = config.mode;
   document.querySelector('#show-placements').checked = config.showPlacements ?? true;
   document.querySelector('#show-average').checked = config.showAverage ?? true;
@@ -66,7 +105,9 @@ form.addEventListener('submit', async event => {
   const button = form.querySelector('button[type="submit"]');
   button.disabled = true;
   try {
-    const players = [1, ...(mode.value === 'double' ? [2] : [])].map(i => ({ name: form.elements[`name${i}`].value, tag: form.elements[`tag${i}`].value }));
+    await displaySave;
+    const includePartner = mode.value === 'double' || (form.elements.name2.value.trim() && form.elements.tag2.value.trim());
+    const players = [1, ...(includePartner ? [2] : [])].map(i => ({ name: form.elements[`name${i}`].value, tag: form.elements[`tag${i}`].value }));
     showConfig(await post('/api/config', { players, region: form.elements.region.value, mode: mode.value, apiKey: form.elements.apiKey.value, showPlacements: document.querySelector('#show-placements').checked, showAverage: document.querySelector('#show-average').checked, renderScale: Number(document.querySelector('#render-scale').value) }));
     message.textContent = 'Saved. Loading Riot data.';
     document.querySelector('#demo').checked = false;
@@ -77,6 +118,7 @@ form.addEventListener('submit', async event => {
 document.querySelector('#new-session').addEventListener('click', async event => {
   event.target.disabled = true;
   try {
+    await displaySave;
     const value = document.querySelector('#session-time').value;
     showConfig(await post('/api/session', { startedAt: value ? new Date(value).toISOString() : null }));
     message.textContent = 'New session started.';
@@ -85,8 +127,12 @@ document.querySelector('#new-session').addEventListener('click', async event => 
 });
 function setPreview(demo) {
   const frame = document.querySelector('#preview');
-  const options = new URLSearchParams({ placements: document.querySelector('#show-placements').checked ? '1' : '0', average: document.querySelector('#show-average').checked ? '1' : '0' });
-  if (demo) { options.set('demo', '1'); options.set('mode', mode.value); }
+  const options = new URLSearchParams();
+  if (demo) {
+    options.set('placements', document.querySelector('#show-placements').checked ? '1' : '0');
+    options.set('average', document.querySelector('#show-average').checked ? '1' : '0');
+    options.set('demo', '1'); options.set('mode', mode.value);
+  }
   frame.src = `/overlay?${options}`;
   frame.title = demo ? 'OBS overlay preview with demo data' : 'OBS overlay preview with Riot data';
 }

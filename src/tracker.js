@@ -10,6 +10,7 @@ export class Tracker {
     this.revision = 0;
     this.accounts = new Map();
     this.matches = new Map();
+    this.leagues = new Map();
     this.nextRefresh = 0;
     this.running = null;
     this.state = this.emptyState();
@@ -33,9 +34,30 @@ export class Tracker {
     const modeChanged = next.mode !== this.config?.mode;
     this.config = next;
     this.revision++;
-    if (identityChanged) { this.accounts.clear(); this.matches.clear(); }
+    if (identityChanged) { this.accounts.clear(); this.matches.clear(); this.leagues.clear(); }
     if (identityChanged || modeChanged) this.state = this.emptyState();
     this.nextRefresh = 0;
+  }
+  updateDisplay(input) {
+    if (!this.config) throw new Error('Save your players and token first.');
+    if (!input || Object.keys(input).some(key => !['mode', 'showPlacements', 'showAverage', 'renderScale'].includes(key))) throw new Error('Invalid display settings.');
+    if (input.mode === 'double' && this.config.players.length < 2) throw new Error('Enter your duo partner and select Save & connect once before switching to Double Up.');
+    const next = { ...validateConfig({ ...this.config, ...input }), startedAt: this.config.startedAt };
+    this.save(next);
+    const modeChanged = next.mode !== this.config.mode;
+    this.config = next;
+    if (modeChanged) {
+      this.revision++;
+      const players = next.players.slice(0, next.mode === 'double' ? 2 : 1);
+      const accounts = players.map(p => this.accounts.get(`${p.name}#${p.tag}`));
+      if (accounts.every(a => a && this.leagues.has(a.puuid))) {
+        this.state = { ...this.state, mode: next.mode,
+          players: players.map((p, i) => ({ ...p, ...rankFrom(this.leagues.get(accounts[i].puuid), next.mode) })),
+          ...sessionStats([...this.matches.values()], accounts.map(a => a.puuid), next.mode, next.startedAt),
+        };
+      } else this.state = this.emptyState();
+      this.nextRefresh = 0;
+    }
   }
   startSession(value) {
     if (!this.config) throw new Error('Please save your players and API token first.');
@@ -65,7 +87,7 @@ export class Tracker {
     const regional = REGIONS[config.region];
     const get = (host, path) => this.client.get(host, path, config.apiKey, current);
     const players = [];
-    for (const player of config.players) {
+    for (const player of config.players.slice(0, config.mode === 'double' ? 2 : 1)) {
       const id = `${player.name}#${player.tag}`;
       let account = this.accounts.get(id);
       if (!account) {
@@ -75,6 +97,8 @@ export class Tracker {
         this.accounts.set(id, account);
       }
       const entries = await get(config.region, `/tft/league/v1/by-puuid/${encodeURIComponent(account.puuid)}`);
+      if (!current()) return;
+      this.leagues.set(account.puuid, entries);
       players.push({ name: player.name, tag: player.tag, puuid: account.puuid, ...rankFrom(entries, config.mode) });
     }
     if (new Set(players.map(p => p.puuid)).size !== players.length) throw new RiotError('Both entries refer to the same Riot account. Please select two different players.', 400);

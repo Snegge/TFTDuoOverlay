@@ -102,6 +102,35 @@ function fakeRiot() {
     return match('game');
   } };
 }
+test('live display changes preserve accounts, session, token and cached mode data', async () => {
+  let saved;
+  const client = fakeRiot();
+  const tracker = new Tracker({ config: config(), client, save: value => { saved = value; } });
+  await tracker.refresh();
+  const requests = client.calls.length;
+  const revision = tracker.revision;
+  tracker.updateDisplay({ showAverage: false, showPlacements: false });
+  assert.equal(tracker.revision, revision);
+  assert.equal(client.calls.length, requests);
+  assert.equal(tracker.snapshot().showAverage, false);
+  tracker.updateDisplay({ mode: 'ranked' });
+  assert.equal(tracker.snapshot().mode, 'ranked');
+  assert.equal(tracker.snapshot().players.length, 1);
+  assert.equal(tracker.snapshot().players[0].tier, 'UNRANKED');
+  assert.equal(tracker.snapshot().games, 0);
+  assert.equal(saved.players.length, 2);
+  tracker.updateDisplay({ mode: 'double' });
+  assert.equal(tracker.snapshot().players.length, 2);
+  assert.equal(tracker.snapshot().games, 1);
+  assert.equal(saved.startedAt, 1000);
+  assert.equal(saved.apiKey, token);
+  assert.throws(() => tracker.updateDisplay({ apiKey: 'replacement' }));
+  assert.throws(() => tracker.updateDisplay({ showAverage: 'yes' }));
+  assert.throws(() => tracker.updateDisplay({ mode: 'invalid' }));
+  const solo = new Tracker({ config: { ...config(), mode: 'ranked', players: config().players.slice(0, 1) }, save() {} });
+  assert.throws(() => solo.updateDisplay({ mode: 'double' }), /duo partner/);
+  assert.equal(solo.config.mode, 'ranked');
+});
 test('tracker caches matches, redacts token and persists session across key changes', async () => {
   const client = fakeRiot();
   let saved;
@@ -186,7 +215,13 @@ test('HTTP setup, persistence, static images, secret isolation and local-origin 
   assert.ok(!safe.includes(token));
   const saved = JSON.parse(readFileSync(path.join(dataDir, 'config.json')));
   assert.equal(saved.apiKey, token);
+  const live = await fetch(base + '/api/display', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Overlay-Request': '1' }, body: JSON.stringify({ mode: 'ranked', showAverage: false }) });
+  assert.equal(live.status, 200);
+  assert.ok(!(await live.text()).includes(token));
   const restarted = createApp({ dataDir, client: fakeRiot() });
   restarted.server.emit('close');
   assert.equal(restarted.tracker.publicConfig().startedAt, saved.startedAt);
+  assert.equal(restarted.tracker.publicConfig().mode, 'ranked');
+  assert.equal(restarted.tracker.publicConfig().players.length, 2);
+  assert.equal(restarted.tracker.snapshot().showAverage, false);
 });

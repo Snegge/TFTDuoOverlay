@@ -63,6 +63,7 @@ export function createApp({ dataDir = path.join(root, '.data'), client } = {}) {
       let input;
       try { input = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return json(400, { error: 'Invalid JSON.' }); }
       if (url.pathname === '/api/config') tracker.configure(input);
+      else if (url.pathname === '/api/display') tracker.updateDisplay(input);
       else if (url.pathname === '/api/session') tracker.startSession(input?.startedAt);
       else return json(404, { error: 'Not found.' });
       void tracker.refresh();

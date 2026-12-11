@@ -14,7 +14,7 @@ export function validateConfig(input, previous = {}) {
     throw new Error('Please select a valid region and game mode.');
   }
   const count = input.mode === 'double' ? 2 : 1;
-  if (!Array.isArray(input.players) || input.players.length !== count) throw new Error('Please enter all players.');
+  if (!Array.isArray(input.players) || input.players.length < count || input.players.length > 2) throw new Error('Please enter all players.');
   const players = input.players.map(player => {
     const name = typeof player?.name === 'string' ? player.name.trim() : '';
     const tag = typeof player?.tag === 'string' ? player.tag.trim().replace(/^#/, '') : '';
@@ -23,7 +23,7 @@ export function validateConfig(input, previous = {}) {
     }
     return { name, tag };
   });
-  if (count === 2 && `${players[0].name}#${players[0].tag}`.toLowerCase() === `${players[1].name}#${players[1].tag}`.toLowerCase()) {
+  if (players.length === 2 && `${players[0].name}#${players[0].tag}`.toLowerCase() === `${players[1].name}#${players[1].tag}`.toLowerCase()) {
     throw new Error('Please enter two different players.');
   }
   const apiKey = typeof input.apiKey === 'string' && input.apiKey.trim() ? input.apiKey.trim() : previous.apiKey;

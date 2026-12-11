@@ -20,7 +20,7 @@ The settings page includes a labeled **demo preview** that follows the selected 
 
 ### Display options and sharp scaling
 
-Use **Show placement badges** and **Show average placement** to toggle either element independently. The preview updates immediately; **Save & connect** persists your choices and applies them to OBS on its next local refresh. These changes preserve your session and token.
+Use **Show placement badges** and **Show average placement** to toggle either element independently. The full-width **Ranked / Double Up** toggle and both visibility switches save automatically and update open overlays within about half a second, without **Save & connect**. The first account setup still requires saving players and a token. If no duo partner has been saved yet, enter and save one before switching to Double Up. Your partner remains stored while Ranked is selected. These changes preserve your session and token and do not submit unsaved account edits. **Save & connect** is only needed for player, region, or token changes. New mode data is fetched if it is not already cached.
 
 **OBS render resolution** offers 1x (760 x 300), 2x (1520 x 600), and 3x (2280 x 900). Copy the generated URL and set the matching Width and Height in the OBS browser source properties, then scale the source down to your preferred on-screen size. The page renders text, borders, and badges at the higher resolution; the preview remains at 1x. Existing URLs without a scale parameter still render at 1x.
 
