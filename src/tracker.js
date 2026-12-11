@@ -23,7 +23,7 @@ export class Tracker {
     return { ...safe, hasKey: Boolean(apiKey) };
   }
   snapshot() {
-    return { ...this.state, startedAt: this.config?.startedAt ?? null, refreshing: Boolean(this.running), nextRefresh: Number.isFinite(this.nextRefresh) ? this.nextRefresh : null };
+    return { ...this.state, showPlacements: this.config?.showPlacements ?? true, showAverage: this.config?.showAverage ?? true, startedAt: this.config?.startedAt ?? null, refreshing: Boolean(this.running), nextRefresh: Number.isFinite(this.nextRefresh) ? this.nextRefresh : null };
   }
   configure(input) {
     const next = validateConfig(input, this.config ?? {});

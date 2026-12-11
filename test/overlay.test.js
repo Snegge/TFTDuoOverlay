@@ -12,6 +12,24 @@ import { createApp } from '../server.js';
 
 const token = 'RGAPI-local-test-placeholder';
 const config = () => ({ region: 'euw1', mode: 'double', players: [{ name: 'One', tag: 'EUW' }, { name: 'Two', tag: 'EUW' }], apiKey: token, startedAt: 1000 });
+test('display settings migrate, validate and preserve session and token', () => {
+  const migrated = validateConfig(config());
+  assert.equal(migrated.showAverage, true);
+  assert.equal(migrated.showPlacements, true);
+  assert.equal(migrated.renderScale, 2);
+  assert.throws(() => validateConfig({ ...config(), showAverage: 'false' }));
+  assert.throws(() => validateConfig({ ...config(), renderScale: 9 }));
+  let saved;
+  const tracker = new Tracker({ config: config(), save: value => { saved = value; } });
+  tracker.configure({ ...config(), apiKey: '', showAverage: false, showPlacements: false, renderScale: 3 });
+  assert.equal(saved.startedAt, 1000);
+  assert.equal(saved.apiKey, token);
+  const restarted = new Tracker({ config: { ...validateConfig(saved), startedAt: saved.startedAt }, save() {} });
+  assert.equal(restarted.snapshot().showAverage, false);
+  assert.equal(restarted.snapshot().showPlacements, false);
+  assert.equal(restarted.publicConfig().renderScale, 3);
+  assert.equal(validateConfig(config(), saved).showAverage, false);
+});
 function match(id, { queue = 1160, start = 2000, first = 1, second = 2 } = {}) {
   const participants = Array.from({ length: 8 }, (_, i) => ({ placement: i + 1, puuid: i + 1 === first ? 'one' : i + 1 === second ? 'two' : `other-${i}` }));
   return { metadata: { match_id: id }, info: { queue_id: queue, gameCreation: start, participants } };

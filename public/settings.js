@@ -2,9 +2,21 @@ const form = document.querySelector('#settings');
 const message = document.querySelector('#message');
 const mode = document.querySelector('#mode');
 const partner = document.querySelector('#partner');
-const obsUrl = `${location.origin}/overlay`;
+let obsUrl;
 let hasKey = false;
-document.querySelector('#obs-url').textContent = obsUrl;
+function updateOutput() {
+  const scale = Number(document.querySelector('#render-scale').value);
+  obsUrl = `${location.origin}/overlay?scale=${scale}`;
+  document.querySelector('#obs-url').textContent = obsUrl;
+  document.querySelector('#source-size').textContent = `OBS Browser source: Width ${760 * scale} · Height ${300 * scale}`;
+}
+for (const id of ['show-placements', 'show-average', 'render-scale']) {
+  document.querySelector(`#${id}`).addEventListener('change', () => {
+    updateOutput();
+    setPreview(document.querySelector('#demo').checked);
+  });
+}
+updateOutput();
 function showMode() { partner.hidden = mode.value !== 'double'; partner.disabled = partner.hidden; }
 mode.addEventListener('change', () => {
   showMode();
@@ -30,6 +42,10 @@ document.querySelector('#cancel-token').addEventListener('click', () => {
 });
 function showConfig(config) {
   mode.value = config.mode;
+  document.querySelector('#show-placements').checked = config.showPlacements ?? true;
+  document.querySelector('#show-average').checked = config.showAverage ?? true;
+  document.querySelector('#render-scale').value = config.renderScale ?? 2;
+  updateOutput();
   form.elements.region.value = config.region;
   config.players.forEach((p, i) => { form.elements[`name${i + 1}`].value = p.name; form.elements[`tag${i + 1}`].value = p.tag; });
   hasKey = config.hasKey;
@@ -51,7 +67,7 @@ form.addEventListener('submit', async event => {
   button.disabled = true;
   try {
     const players = [1, ...(mode.value === 'double' ? [2] : [])].map(i => ({ name: form.elements[`name${i}`].value, tag: form.elements[`tag${i}`].value }));
-    showConfig(await post('/api/config', { players, region: form.elements.region.value, mode: mode.value, apiKey: form.elements.apiKey.value }));
+    showConfig(await post('/api/config', { players, region: form.elements.region.value, mode: mode.value, apiKey: form.elements.apiKey.value, showPlacements: document.querySelector('#show-placements').checked, showAverage: document.querySelector('#show-average').checked, renderScale: Number(document.querySelector('#render-scale').value) }));
     message.textContent = 'Saved. Loading Riot data.';
     document.querySelector('#demo').checked = false;
     setPreview(false);
@@ -69,7 +85,9 @@ document.querySelector('#new-session').addEventListener('click', async event => 
 });
 function setPreview(demo) {
   const frame = document.querySelector('#preview');
-  frame.src = demo ? `/overlay?demo=1&mode=${mode.value}` : '/overlay';
+  const options = new URLSearchParams({ placements: document.querySelector('#show-placements').checked ? '1' : '0', average: document.querySelector('#show-average').checked ? '1' : '0' });
+  if (demo) { options.set('demo', '1'); options.set('mode', mode.value); }
+  frame.src = `/overlay?${options}`;
   frame.title = demo ? 'OBS overlay preview with demo data' : 'OBS overlay preview with Riot data';
 }
 document.querySelector('#demo').addEventListener('change', event => setPreview(event.target.checked));

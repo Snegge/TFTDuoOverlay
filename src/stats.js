@@ -28,7 +28,13 @@ export function validateConfig(input, previous = {}) {
   }
   const apiKey = typeof input.apiKey === 'string' && input.apiKey.trim() ? input.apiKey.trim() : previous.apiKey;
   if (typeof apiKey !== 'string' || !/^RGAPI-[A-Za-z0-9-]{10,100}$/.test(apiKey)) throw new Error('Please enter a Riot API token.');
-  return { region: input.region, mode: input.mode, players, apiKey };
+  const showPlacements = input.showPlacements ?? previous.showPlacements ?? true;
+  const showAverage = input.showAverage ?? previous.showAverage ?? true;
+  const renderScale = input.renderScale ?? previous.renderScale ?? 2;
+  if (typeof showPlacements !== 'boolean' || typeof showAverage !== 'boolean' || ![1, 2, 3].includes(renderScale)) {
+    throw new Error('Invalid overlay display settings.');
+  }
+  return { region: input.region, mode: input.mode, players, apiKey, showPlacements, showAverage, renderScale };
 }
 
 export function rankFrom(entries, mode) {

@@ -262,6 +262,37 @@ footer{
   padding:8px;
   color:#eff4fc;
   overflow:hidden}
+html[data-scale="2"] .overlay-body{zoom:2}
+html[data-scale="3"] .overlay-body{zoom:3}
+.session-average{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:6px;
+  padding-left:12px;
+  border-left:1px solid #ffffff12;
+  flex-shrink:0}
+.average-label{
+  font-size:8px;
+  letter-spacing:1px;
+  color:#96a4b8}
+.average-value{
+  font-size:24px;
+  font-variant-numeric:tabular-nums;
+  line-height:1}
+.display-options{
+  display:grid;
+  gap:14px;
+  margin-bottom:18px}
+.display-toggle{
+  flex-direction:row;
+  align-items:center;
+  gap:10px;
+  min-height:32px}
+.display-toggle input{
+  width:18px;
+  height:18px;
+  accent-color:var(--mint)}
 .overlay{
   width:fit-content;
   max-width:100%}

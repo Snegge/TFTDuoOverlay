@@ -1,5 +1,8 @@
 const tiers = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND', 'MASTER', 'GRANDMASTER', 'CHALLENGER'];
-const demo = new URLSearchParams(location.search).get('demo') === '1';
+const params = new URLSearchParams(location.search);
+const demo = params.get('demo') === '1';
+const scale = Number(params.get('scale') ?? 1);
+document.documentElement.dataset.scale = [1, 2, 3].includes(scale) ? scale : 1;
 const element = (tag, className, text) => {
   const node = document.createElement(tag);
   node.className = className;
@@ -32,7 +35,15 @@ function render(state) {
     players.append(row);
   }
   if (!state.players.length) players.append(element('p', 'empty-players', 'Your next session awaits.'));
+  const showAverage = params.has('average') ? params.get('average') !== '0' : state.showAverage !== false;
+  if (showAverage && state.players.length) {
+    const average = element('div', 'session-average');
+    average.append(element('span', 'average-label', 'AVG. PLACE'), element('strong', 'average-value', Number.isFinite(state.average) ? state.average.toFixed(2) : '—'));
+    average.title = state.mode === 'double' ? 'Session average team placement (1–4)' : 'Session average placement (1–8)';
+    players.append(average);
+  }
   const placements = document.querySelector('#placements');
+  placements.hidden = params.has('placements') ? params.get('placements') === '0' : state.showPlacements === false;
   placements.replaceChildren();
   for (const match of state.recent) {
     const badge = element('span', 'placement', match.placement);
@@ -54,6 +65,6 @@ async function poll() {
 if (demo) {
   const solo = new URLSearchParams(location.search).get('mode') === 'ranked';
   const players = [{ name: 'Little Legend', tag: 'DUO', tier: 'DIAMOND', division: 'II', lp: 64 }, { name: 'Perfect Pair', tag: 'DUO', tier: 'EMERALD', division: 'I', lp: 82 }];
-  render({ mode: solo ? 'ranked' : 'double', players: solo ? players.slice(0, 1) : players, recent: (solo ? [1, 2, 3, 4, 5, 6, 7, 8] : [1, 2, 3, 4]).map(placement => ({ placement, startedAt: Date.now() })), updatedAt: Date.now() });
+  render({ mode: solo ? 'ranked' : 'double', players: solo ? players.slice(0, 1) : players, average: solo ? 4.5 : 2.5, recent: (solo ? [1, 2, 3, 4, 5, 6, 7, 8] : [1, 2, 3, 4]).map(placement => ({ placement, startedAt: Date.now() })), updatedAt: Date.now() });
 }
 else poll();
